@@ -12,10 +12,11 @@
   场景：同一个地址下配置多个nextJS项目。
   在next.config.js 中配置：
    （例）
-    > const isProd = process.env.NODE_ENV === 'production'
->     modules.exports = {
->       assetPrefix: isProd ? '/manage' : '',
->     }
+
+    const isProd = process.env.NODE_ENV === 'production'
+    modules.exports = {
+        assetPrefix: isProd ? '/manage' >: '',
+    }
 
 ## 问题3. nextJS 6 中样式使用less打包，丢失样式问题
 
@@ -24,54 +25,54 @@
   解决方式：
     配置next.config.js
     如下：
-      // next.config.js
-const webpack = require('webpack')
-const path = require('path');
-const withLess = require('@zeit/next-less')
+    
+    const webpack = require('webpack')
+    const path = require('path');
+    const withLess = require('@zeit/next-less')
+    
+    const commonsChunkConfig = (config, test = /\.css$/) => {
+        config.plugins = config.plugins.map(plugin => {
+            if (
+	            plugin.constructor.name === 'CommonsChunkPlugin' &&
+	            // disable filenameTemplate checks here because they never match
+	            // (plugin.filenameTemplate === 'commons.js' ||
+	            //     plugin.filenameTemplate === 'main.js')
+	            // do check for minChunks though, because this has to (should?) exist
+	            plugin.minChunks != null
+	        ) {
+	            const defaultMinChunks = plugin.minChunks;
+	            plugin.minChunks = (module, count) => {
+		            if (module.resource && module.resource.match(test)) {
+		                return true;
+		            }
+		            return defaultMinChunks(module, count);
+	        	};
+	    	}
+    		return plugin;
+    	});
+    	return config;
+    };
 
-// eslint-disable-next-line import/no-extraneous-dependencies
-const commonsChunkConfig = (config, test = /\.css$/) => {
-  config.plugins = config.plugins.map(plugin => {
-    if (
-      plugin.constructor.name === 'CommonsChunkPlugin' &&
-      // disable filenameTemplate checks here because they never match
-      // (plugin.filenameTemplate === 'commons.js' ||
-      //     plugin.filenameTemplate === 'main.js')
-      // do check for minChunks though, because this has to (should?) exist
-      plugin.minChunks != null
-    ) {
-      const defaultMinChunks = plugin.minChunks;
-      plugin.minChunks = (module, count) => {
-        if (module.resource && module.resource.match(test)) {
-          return true;
-        }
-        return defaultMinChunks(module, count);
-      };
-    }
-    return plugin;
-  });
-  return config;
-};
+	const isProd = process.env.NODE_ENV === 'production'
 
-const isProd = process.env.NODE_ENV === 'production'
+	module.exports = withLess({
+	  assetPrefix: isProd ? '/manage' : '',
+	  cssModules: true,
+	  cssLoaderOptions: {
+	    importLoaders: 1,
+	    localIdentName: "[local]__[hash:base64:8]",
+	    includePaths: ['styles'].map(d => path.join(__dirname, d)),
+	  },
+	  // useFileSystemPublicRoutes: false,
+	  distDir: 'build',
 
-module.exports = withLess({
-  assetPrefix: isProd ? '/manage' : '',
-  cssModules: true,
-  cssLoaderOptions: {
-    importLoaders: 1,
-    localIdentName: "[local]__[hash:base64:8]",
-    includePaths: ['styles'].map(d => path.join(__dirname, d)),
-  },
-  // useFileSystemPublicRoutes: false,
-  distDir: 'build',
-
-  webpack: config => {
-    let newConfig = { ...config };
-    newConfig = commonsChunkConfig(newConfig, /\.(less|css)$/);
-    newConfig.plugins.push(
-      new webpack.IgnorePlugin(/^\.\/locale$/, /moment$/),
-    );
-    return newConfig;
-  },
-})
+	  webpack: config => {
+	    let newConfig = { ...config };
+	    newConfig = commonsChunkConfig(newConfig, /\.(less|css)$/);
+	    newConfig.plugins.push(
+	      new webpack.IgnorePlugin(/^\.\/locale$/, /moment$/),
+	    );
+	    return newConfig;
+	  },
+	})
+    
