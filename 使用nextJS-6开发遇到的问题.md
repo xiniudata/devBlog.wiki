@@ -3,11 +3,11 @@
 打包发布流程
 ### 本地开发 -> 测试服务器构建 -> 同步正式服务器 
 
-## 问题1. 文件依赖 _app.js, _error.js 路径找不到
+### 问题1. 文件依赖 _app.js, _error.js 路径找不到
 
   需要将 node_modules中 next package中的_app.js , _document.js, _error.js复制到 pages中
 
-## 问题2. nextJS项目前缀
+### 问题2. nextJS项目前缀
 
   场景：同一个地址下配置多个nextJS项目。
   在next.config.js 中配置：
@@ -18,7 +18,7 @@
         assetPrefix: isProd ? '/manage' >: '',
     }
 
-## 问题3. nextJS 6 中样式使用less打包，丢失样式问题
+### 问题3. nextJS 6 中样式使用less打包，丢失样式问题
 
   在version 6.0.0 以后使用less会出现此问题， 5.*.* 版本没有该问题。
   问题原因：是nextJS 6版本打包将style.css打包成多个文件造成样式覆盖。
